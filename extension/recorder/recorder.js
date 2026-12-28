@@ -56,12 +56,12 @@
       }
     }
 
-    async function takePhoto(photoId) {
+    async function takePhoto(photoId, patient = false) {
       maskSecrets();
       strip.hide();
       try {
         await nextPaint();
-        await send({ type: 'photo', photoId });
+        await send({ type: 'photo', photoId, patient });
       } finally {
         strip.show();
       }
@@ -174,7 +174,7 @@
       strip.incident(serious);
       if (due) {
         lastAftermath = Date.now();
-        setTimeout(() => session && takePhoto(photoId), SETTLE_MS);
+        setTimeout(() => session && takePhoto(photoId, true), SETTLE_MS);
       }
     }, { signal });
 

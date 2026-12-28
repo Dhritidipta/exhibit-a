@@ -55,3 +55,9 @@ test('steps borrow the next photo of the same view, never one of another view', 
 test('never prints a secret value', () => {
   assert.equal(describeStep({ kind: 'fill', secret: true, value: null, target: { tag: 'input', role: 'textbox', name: 'PIN' } }), 'Type a hidden value into the “PIN” field');
 });
+
+test('clicking into a field before typing is not a step of its own', () => {
+  const fill = { id: 'f', kind: 'fill', at: 200, target: button, value: 'x', view };
+  assert.deepEqual(buildCase([visit(0), click(100), fill]).exhibits.map(({ step }) => step.kind), ['visit', 'fill']);
+  assert.equal(buildCase([visit(0), click(100), thrown(150), fill]).exhibits.length, 3);
+});

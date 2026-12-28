@@ -120,13 +120,23 @@ function assignPhotos(events, photoIds) {
   };
 }
 
+const isSameTarget = (a, b) => a && b && JSON.stringify(a.locator) === JSON.stringify(b.locator);
+
+/** Clicking into a field and then typing there is one step to a reader. */
+function dropFocusClicks(events) {
+  return events.filter((event, index) => {
+    const next = events[index + 1];
+    return !(event.kind === 'click' && next?.kind === 'fill' && isSameTarget(event.target, next.target));
+  });
+}
+
 /**
  * @param {object[]} events raw events in any order
  * @param {Set<string>} photoIds ids of the photos that were really taken
  * @returns {{ exhibits: object[], culprit: object | null }}
  */
 export function buildCase(events, photoIds = new Set()) {
-  const ordered = [...events].sort((a, b) => a.at - b.at);
+  const ordered = dropFocusClicks([...events].sort((a, b) => a.at - b.at));
   const photoFor = assignPhotos(ordered, photoIds);
   const exhibits = ordered
     .filter(isStep)
@@ -179,7 +189,11 @@ export function culpritSentence({ incident, letter, step, delayMs, followUps }) 
 const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 
 export function suggestTitle(culprit, startUrl) {
-  if (culprit) return `${describeIncident(culprit.incident)}`.slice(0, 120);
+  if (culprit) {
+    const { step, incident } = culprit;
+    const lead = step.kind === 'click' && step.target.name ? `“${step.target.name}” fails: ` : '';
+    return (lead + describeIncident(incident)).slice(0, 120);
+  }
   try {
     return `Recording of ${new URL(startUrl).host}`;
   } catch {

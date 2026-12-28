@@ -20,7 +20,7 @@ main { max-width: 1480px; margin: 0 auto; padding: 24px; display: grid; gap: 20p
 .exhibit:focus-visible { outline-offset: -3px; }
 .exhibit[aria-current="true"] { background: var(--sunk); box-shadow: inset 5px 0 0 var(--marker); }
 .exhibit .what { padding-top: 3px; line-height: 1.4; overflow-wrap: anywhere; }
-.exhibit .when { color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
+.exhibit .when { white-space: nowrap; color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
 .exhibit .fault { grid-column: 2; color: var(--fault); font-size: 13.5px; line-height: 1.4; overflow-wrap: anywhere; }
 .exhibit .fault.mild { color: var(--quiet); }
 

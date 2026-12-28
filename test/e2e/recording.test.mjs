@@ -69,6 +69,7 @@ test('records a whole reproduction and names the culprit', async () => {
 
   assert.match(await casePage.locator('.charge').innerText(), /POST \/api\/orders answered 500/);
   assert.match(await casePage.locator('.suspect').innerText(), /Click the “Place order” button.*TypeError/s);
+  await casePage.getByRole('button', { name: 'Show the page after the error' }).click();
   assert.equal(await browser.badge(), '');
   assert.equal(await browser.state(), null);
 
@@ -125,7 +126,7 @@ test('the case page edits, blacks out and exports', async () => {
   const file = join(tmpdir(), `exhibit-a-${process.pid}.html`);
   await download.saveAs(file);
   await saved.goto(pathToFileURL(file).href);
-  assert.ok((await saved.locator('section img').count()) >= 8);
+  assert.ok((await saved.locator('section img').count()) >= 7);
   assert.ok(await saved.evaluate(() => [...document.images].every((image) => image.naturalWidth > 0)));
   await saved.close();
   await rm(file);
@@ -223,6 +224,17 @@ test('never photographs another tab, and closes the case when its tab closes', a
   assert.match(await casePage.locator('.charge').innerText(), /in the background/);
   await casePage.close();
   await other.close();
+});
+
+test('opens the sample case', async () => {
+  const page = await browser.context.newPage();
+  const errors = errorsOf(page);
+  await page.goto(browser.urlOf('pages/archive.html'));
+  await page.getByRole('button', { name: 'Open the sample case' }).click();
+  await page.locator('#photo img').waitFor();
+  assert.match(await page.locator('.charge').innerText(), /answered 500/);
+  assert.deepEqual(errors, []);
+  await page.close();
 });
 
 test('says so when a page cannot be recorded', async () => {

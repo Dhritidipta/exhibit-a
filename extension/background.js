@@ -93,9 +93,8 @@ async function stop(state) {
     sleep(1500),
   ]);
   if (goodbye) {
-    await sleep(Math.max(0, lastPhotoAt + PHOTO_GAP_MS - Date.now()));
     const photoId = crypto.randomUUID();
-    await takePhoto(state, photoId);
+    await takePhoto(state, photoId, true);
     await saveEvent(state, { id: crypto.randomUUID(), kind: 'scene', at: Date.now(), view: goodbye.view, photoId });
   }
   await close(state);
@@ -164,7 +163,7 @@ async function handle(message, sender) {
   switch (message.type) {
     case 'still-recording': return true;
     case 'event': return saveEvent(state, message.event);
-    case 'photo': return takePhoto(state, message.photoId);
+    case 'photo': return takePhoto(state, message.photoId, message.patient);
     case 'stop': inTurn(async () => {
       const current = await getState();
       if (current?.caseId === state.caseId) await stop(current);
@@ -188,8 +187,11 @@ async function saveEvent({ caseId }, event) {
   return true;
 }
 
-async function takePhoto({ tabId, caseId }, photoId) {
-  if (Date.now() - lastPhotoAt < PHOTO_GAP_MS) return false;
+/** A patient photo waits its turn. Others are skipped, because a late one would show the wrong moment. */
+async function takePhoto({ tabId, caseId }, photoId, patient = false) {
+  const due = lastPhotoAt + PHOTO_GAP_MS - Date.now();
+  if (due > 0 && !patient) return false;
+  if (due > 0) await sleep(due);
   const tab = await chrome.tabs.get(tabId);
   // Never photograph a different tab that the person has switched to.
   if (!tab.active) return false;

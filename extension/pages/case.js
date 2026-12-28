@@ -45,6 +45,18 @@ const indexOfLetter = (letter) => Math.max(0, model.exhibits.findIndex((exhibit)
 function render() {
   document.title = `${record.title} · Exhibit A`;
   page.replaceChildren(renderHeading(), renderSuspect(), h('div', { className: 'desk' }, renderList(), renderStage()), renderStatement(), renderEnvironment());
+  showCurrentInList();
+}
+
+/** Scrolls the list only, not the page. */
+function showCurrentInList() {
+  const list = document.querySelector('.exhibits');
+  const item = list.querySelector('[aria-current="true"]');
+  if (!item) return;
+  const offset = item.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+  const above = list.getBoundingClientRect().top - item.getBoundingClientRect().top;
+  if (offset > 0) list.scrollTop += offset;
+  else if (above > 0) list.scrollTop -= above;
 }
 
 function renderHeading() {
@@ -56,7 +68,7 @@ function renderHeading() {
   };
   const length = record.endedAt ? `, ${formatDelay(record.endedAt - record.startedAt)} long` : '';
   return h('header', {},
-    h('p', { className: 'meta' }, `Case ${record.number}, recorded ${formatDate(record.startedAt)}${length}`),
+    h('p', { className: 'meta' }, `${record.number ? `Case ${record.number}` : 'Sample case'}, recorded ${formatDate(record.startedAt)}${length}`),
     h('h1', {}, h('textarea', {
       className: 'title', rows: 1, value: record.title, 'aria-label': 'Case title', onchange: save,
       onkeydown: (event) => { if (event.key === 'Enter') { event.preventDefault(); event.target.blur(); } },
@@ -194,7 +206,7 @@ function renderEnvironment() {
 function select(index) {
   selected = Math.min(Math.max(index, 0), model.exhibits.length - 1);
   document.querySelectorAll('.exhibit').forEach((button, i) => button.setAttribute('aria-current', String(i === selected)));
-  document.querySelector('.exhibit[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  showCurrentInList();
   refreshStage();
 }
 
