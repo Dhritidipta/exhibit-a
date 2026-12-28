@@ -124,8 +124,8 @@ test(${quote(record.title)}, async ({ page }) => {
 
 ${body}
 
-  // Fails while the bug is there, passes once it is fixed.
-  await page.waitForLoadState('networkidle');
+  // Fails while the bug is there, passes once it is fixed. The pause lets late errors arrive.
+  await page.waitForTimeout(1500);
   expect(faults).toEqual([]);
 });
 `,
@@ -168,8 +168,8 @@ public class Case${record.number}Tests : PageTest
 
 ${body}
 
-        // Fails while the bug is there, passes once it is fixed.
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        // Fails while the bug is there, passes once it is fixed. The pause lets late errors arrive.
+        await Page.WaitForTimeoutAsync(1500);
         Assert.Empty(faults);
     }
 }
