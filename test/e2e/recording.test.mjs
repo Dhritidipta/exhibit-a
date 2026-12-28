@@ -257,6 +257,33 @@ test('takes a note, survives the Back button and stops from the strip', async ()
   await page.close();
 });
 
+test('works on a page with a strict content security policy', async () => {
+  const strict = createServer((request, response) => {
+    response.writeHead(request.url === '/' ? 200 : 503, {
+      'content-type': 'text/html',
+      'content-security-policy': "default-src 'none'; script-src 'nonce-a'; connect-src 'self'; require-trusted-types-for 'script'; trusted-types 'none'",
+    });
+    response.end(`<title>Strict</title><button>Load</button><input aria-label="Card number">
+      <script nonce="a">document.querySelector('button').onclick = () => fetch('/api/data')</script>`);
+  });
+  const page = await browser.context.newPage();
+  const errors = [];
+  page.on('console', (message) => { if (/security policy|trusted/i.test(message.text())) errors.push(message.text()); });
+  await page.goto(`http://localhost:${await listen(strict)}`);
+  await browser.clickIcon(page);
+  await until(() => page.locator('exhibit-a-strip').count(), 'the strip');
+  assert.equal(await page.locator('exhibit-a-strip').evaluate((el) => getComputedStyle(el).position), 'fixed');
+  await page.getByRole('button', { name: 'Load' }).click(HUMAN);
+  await pause(page, 900);
+  assert.equal(await page.getByLabel('Card number').evaluate((el) => getComputedStyle(el).webkitTextSecurity), 'disc');
+  const casePage = await stopAndOpenCase(page);
+  assert.match(await casePage.locator('.charge').innerText(), /GET \/api\/data answered 503/);
+  assert.deepEqual(errors, []);
+  await casePage.close();
+  await page.close();
+  strict.close();
+});
+
 test('opens the sample case', async () => {
   const page = await browser.context.newPage();
   const errors = errorsOf(page);
