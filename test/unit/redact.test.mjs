@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { REDACTED, scrubBody, scrubText, scrubUrl } from '../../extension/lib/redact.js';
 
-const { soundsSecret } = globalThis.exhibitA;
+const { soundsSecret, looksLikeCard } = globalThis.exhibitA;
 
 test('recognises secret fields however they are spelled', () => {
   for (const name of ['password', 'newPassword', 'card_number', 'cardNumber', 'cc-number', 'cc-csc', 'otp', 'userPin', 'api-key', 'apiKey', 'accessToken', 'PAN', 'Aadhaar number', 'one-time-code', 'cvv2']) {
@@ -42,4 +42,11 @@ test('scrubs tokens recognisable by shape', () => {
 
 test('scrubs URLs quoted inside a stack trace, keeping line numbers', () => {
   assert.equal(scrubText('at save (https://x.test/a.js?page=2&token=abc123:14:7)'), 'at save (https://x.test/a.js?page=2&token=redacted:14:7)');
+});
+
+test('spots a card number whatever its field is called', () => {
+  assert.ok(looksLikeCard('4111 1111 1111 1111'));
+  assert.ok(!looksLikeCard('4111 1111 1111 1112'));
+  assert.ok(!looksLikeCard('9830012345'));
+  assert.deepEqual(JSON.parse(scrubBody('{"ref":"4111-1111-1111-1111","at":1798499868343}')), { ref: REDACTED, at: 1798499868343 });
 });

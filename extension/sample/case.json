@@ -5,8 +5,8 @@
   "title": "“Place order” fails: POST /api/orders answered 500",
   "expected": "The order goes through with 10% off.",
   "actual": "The page says \"Something went wrong\" and no order is placed.",
-  "startedAt": 1798499963321,
-  "endedAt": 1798499971245,
+  "startedAt": 1798500093761,
+  "endedAt": 1798500101637,
   "env": {
    "timeZone": "UTC",
    "url": "http://localhost:4173/",
@@ -14,50 +14,13 @@
    "browser": "Chromium 159.0.8154.112",
    "system": "Linux",
    "language": "en-US",
-   "at": 1798499963344
+   "at": 1798500093784
   }
  },
  "events": [
   {
-   "id": "046ff51b-d597-464d-a8b4-a28ba7a4a2f0",
-   "at": 1798499963593,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/"
-   },
-   "kind": "click",
-   "target": {
-    "tag": "button",
-    "type": null,
-    "role": "button",
-    "name": "Add to basket",
-    "locator": {
-     "by": "role",
-     "role": "button",
-     "value": "Add to basket",
-     "nth": 1,
-     "of": 6
-    },
-    "rect": {
-     "x": 663.34375,
-     "y": 330.390625,
-     "width": 121.3125,
-     "height": 35
-    }
-   },
-   "point": {
-    "x": 724,
-    "y": 347
-   },
-   "photoId": "149d4962-14d7-4b6c-abde-99c641b54511",
-   "caseId": "sample"
-  },
-  {
-   "id": "0b042248-6837-4963-8636-56b5d533424e",
-   "at": 1798499966451,
+   "id": "125f8ee2-87cb-413b-b9e8-9e84f2cfed2a",
+   "at": 1798500099245,
    "view": {
     "width": 1280,
     "height": 720,
@@ -65,306 +28,32 @@
     "scrollY": 0,
     "url": "http://localhost:4173/checkout"
    },
-   "kind": "fill",
+   "kind": "check",
    "target": {
     "tag": "input",
-    "type": "text",
-    "role": "textbox",
-    "name": "Full name",
+    "type": "checkbox",
+    "role": "checkbox",
+    "name": "Wrap it as a gift",
     "locator": {
      "by": "label",
-     "value": "Full name",
+     "value": "Wrap it as a gift",
      "nth": 0,
      "of": 1
     },
     "rect": {
-     "x": 140,
-     "y": 182.390625,
-     "width": 547.125,
-     "height": 46
+     "x": 144,
+     "y": 520.390625,
+     "width": 13,
+     "height": 13
     }
    },
-   "value": "Asha Sen",
-   "secret": false,
+   "checked": true,
+   "photoId": "e877655a-2bbe-4a22-aa71-6b498c7abb07",
    "caseId": "sample"
   },
   {
-   "at": 1798499969676,
-   "kind": "request",
-   "method": "POST",
-   "url": "http://localhost:4173/api/orders",
-   "requestBody": "{\"name\":\"Asha Sen\",\"city\":\"Bengaluru\",\"cardNumber\":\"[redacted]\",\"coupon\":\"monsoon10\",\"gift\":\"on\",\"items\":[{\"name\":\"Assam CTC\",\"price\":280}]}",
-   "status": 500,
-   "ms": 6,
-   "trace": "x-correlation-id: 7f3c1e52-order-svc",
-   "responseBody": "{\"title\":\"Object reference not set to an instance of an object.\",\"status\":500,\"detail\":\"Coupon lookup failed for 'monsoon10'\"}",
-   "id": "25272791-e6aa-4f0d-b5a4-8a012cdd96d7",
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/checkout"
-   },
-   "photoId": "13a9230f-ea9a-4b1b-8e73-92e934fee8af",
-   "caseId": "sample"
-  },
-  {
-   "id": "307bfe72-f949-4cbf-bd23-81f45978ba8c",
-   "kind": "scene",
-   "at": 1798499971242,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/checkout"
-   },
-   "photoId": "d3c91d60-131a-4928-96c0-49c0b1f4406d",
-   "caseId": "sample"
-  },
-  {
-   "id": "4d6c8478-167b-48fb-b3e9-92d4e5ae716d",
-   "at": 1798499967753,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/checkout"
-   },
-   "kind": "click",
-   "target": {
-    "tag": "input",
-    "type": "text",
-    "role": "textbox",
-    "name": "Coupon",
-    "locator": {
-     "by": "label",
-     "value": "Coupon",
-     "nth": 0,
-     "of": 1
-    },
-    "rect": {
-     "x": 140,
-     "y": 453.390625,
-     "width": 547.125,
-     "height": 46
-    }
-   },
-   "point": {
-    "x": 413,
-    "y": 476
-   },
-   "photoId": "157430f0-4d05-41a6-a55f-af38b0fcfac4",
-   "caseId": "sample"
-  },
-  {
-   "id": "509dfcfb-35f8-41cc-9ec0-60a8b3aa80d4",
-   "at": 1798499963378,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/"
-   },
-   "kind": "visit",
-   "url": "http://localhost:4173/",
-   "title": "Second Flush, teas by post",
-   "how": "load",
-   "caseId": "sample"
-  },
-  {
-   "id": "64553940-6684-45df-849a-3ca637762df4",
-   "at": 1798499966456,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/checkout"
-   },
-   "kind": "choose",
-   "target": {
-    "tag": "select",
-    "type": null,
-    "role": "combobox",
-    "name": "Deliver to",
-    "locator": {
-     "by": "label",
-     "value": "Deliver to",
-     "nth": 0,
-     "of": 1
-    },
-    "rect": {
-     "x": 140,
-     "y": 273.390625,
-     "width": 547.125,
-     "height": 44
-    }
-   },
-   "value": "Bengaluru",
-   "caseId": "sample"
-  },
-  {
-   "id": "885b6457-96c4-4496-b091-51370985aee5",
-   "at": 1798499968741,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/checkout"
-   },
-   "kind": "fill",
-   "target": {
-    "tag": "input",
-    "type": "text",
-    "role": "textbox",
-    "name": "Coupon",
-    "locator": {
-     "by": "label",
-     "value": "Coupon",
-     "nth": 0,
-     "of": 1
-    },
-    "rect": {
-     "x": 140,
-     "y": 453.390625,
-     "width": 547.125,
-     "height": 46
-    }
-   },
-   "value": "monsoon10",
-   "secret": false,
-   "caseId": "sample"
-  },
-  {
-   "id": "913d4ffe-7181-4693-ac4d-10bcdfdbdf77",
-   "at": 1798499964441,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/checkout"
-   },
-   "kind": "visit",
-   "url": "http://localhost:4173/checkout",
-   "title": "Checkout, Second Flush",
-   "how": "load",
-   "caseId": "sample"
-  },
-  {
-   "id": "9d76c423-b8f1-47eb-8b8c-0809b6f1836c",
-   "at": 1798499965520,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/checkout"
-   },
-   "kind": "click",
-   "target": {
-    "tag": "input",
-    "type": "text",
-    "role": "textbox",
-    "name": "Full name",
-    "locator": {
-     "by": "label",
-     "value": "Full name",
-     "nth": 0,
-     "of": 1
-    },
-    "rect": {
-     "x": 140,
-     "y": 182.390625,
-     "width": 547.125,
-     "height": 46
-    }
-   },
-   "point": {
-    "x": 413,
-    "y": 205
-   },
-   "photoId": "6568ae41-544f-4ff0-a167-af0305c666d7",
-   "caseId": "sample"
-  },
-  {
-   "id": "9e232d01-7bae-414f-b12b-87e87582d7d1",
-   "at": 1798499964404,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/"
-   },
-   "kind": "click",
-   "target": {
-    "tag": "a",
-    "type": null,
-    "role": "link",
-    "name": "Basket (1)",
-    "locator": {
-     "by": "role",
-     "role": "link",
-     "value": "Basket (1)",
-     "nth": 0,
-     "of": 1
-    },
-    "rect": {
-     "x": 1155.46875,
-     "y": 16,
-     "width": 84.53125,
-     "height": 27
-    }
-   },
-   "point": {
-    "x": 1197,
-    "y": 29
-   },
-   "photoId": "fce4944c-6c4a-438d-9d92-3abef1cbb9fc",
-   "caseId": "sample"
-  },
-  {
-   "id": "bf20649a-cde6-4248-9dcf-a9c30286f8e9",
-   "at": 1798499967638,
-   "view": {
-    "width": 1280,
-    "height": 720,
-    "scrollX": 0,
-    "scrollY": 0,
-    "url": "http://localhost:4173/checkout"
-   },
-   "kind": "fill",
-   "target": {
-    "tag": "input",
-    "type": "text",
-    "role": "textbox",
-    "name": "Card number",
-    "locator": {
-     "by": "label",
-     "value": "Card number",
-     "nth": 0,
-     "of": 1
-    },
-    "rect": {
-     "x": 140,
-     "y": 362.390625,
-     "width": 547.125,
-     "height": 46
-    }
-   },
-   "value": null,
-   "secret": true,
-   "caseId": "sample"
-  },
-  {
-   "id": "ced6f765-7075-46d1-a512-560fab390cd6",
-   "at": 1798499969668,
+   "id": "213ea318-c98c-492b-a24f-5a779d93ecac",
+   "at": 1798500100063,
    "view": {
     "width": 1280,
     "height": 720,
@@ -396,49 +85,32 @@
     "x": 929,
     "y": 319
    },
-   "photoId": "0d9959b4-d058-4c02-a904-6c9405534612",
+   "photoId": "96c811c0-bca3-4620-8037-a0a6e25f84ad",
    "caseId": "sample"
   },
   {
-   "id": "dbe339df-3134-4680-a9ef-2ac76dca84b7",
-   "at": 1798499968855,
+   "id": "2683b942-5b55-4589-8b1d-bd723e8486de",
+   "at": 1798500093813,
    "view": {
     "width": 1280,
     "height": 720,
     "scrollX": 0,
     "scrollY": 0,
-    "url": "http://localhost:4173/checkout"
+    "url": "http://localhost:4173/"
    },
-   "kind": "check",
-   "target": {
-    "tag": "input",
-    "type": "checkbox",
-    "role": "checkbox",
-    "name": "Wrap it as a gift",
-    "locator": {
-     "by": "label",
-     "value": "Wrap it as a gift",
-     "nth": 0,
-     "of": 1
-    },
-    "rect": {
-     "x": 144,
-     "y": 520.390625,
-     "width": 13,
-     "height": 13
-    }
-   },
-   "checked": true,
-   "photoId": "2dbbc4a7-6a74-48a3-a2c7-6ab6ddf09b62",
+   "kind": "visit",
+   "url": "http://localhost:4173/",
+   "title": "Second Flush, teas by post",
+   "how": "load",
    "caseId": "sample"
   },
   {
-   "at": 1798499969678,
+   "at": 1798500100072,
    "kind": "exception",
    "rejected": true,
    "text": "TypeError: Cannot read properties of undefined (reading 'toUpperCase')",
    "stack": "TypeError: Cannot read properties of undefined (reading 'toUpperCase')\n    at HTMLFormElement.<anonymous> (http://localhost:4173/checkout.js:15:32)",
-   "id": "e3baa027-602f-478d-987a-65198975ca5a",
+   "id": "33429240-3fde-407c-b9e5-bdfa506aa2a6",
    "view": {
     "width": 1280,
     "height": 720,
@@ -450,8 +122,232 @@
    "caseId": "sample"
   },
   {
-   "id": "e6e74c34-10ff-4a2a-8572-fd59a8d556cd",
-   "at": 1798499966617,
+   "id": "368fa422-85a7-40ac-9322-b9b06cc4eea9",
+   "at": 1798500098162,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/checkout"
+   },
+   "kind": "click",
+   "target": {
+    "tag": "input",
+    "type": "text",
+    "role": "textbox",
+    "name": "Coupon",
+    "locator": {
+     "by": "label",
+     "value": "Coupon",
+     "nth": 0,
+     "of": 1
+    },
+    "rect": {
+     "x": 140,
+     "y": 453.390625,
+     "width": 547.125,
+     "height": 46
+    }
+   },
+   "point": {
+    "x": 413,
+    "y": 476
+   },
+   "photoId": "86b1de6d-5a84-41b0-b8e7-b337cbcd3da8",
+   "caseId": "sample"
+  },
+  {
+   "id": "3d4e0ce8-92dc-4484-a749-304f503f26e2",
+   "at": 1798500096884,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/checkout"
+   },
+   "kind": "fill",
+   "target": {
+    "tag": "input",
+    "type": "text",
+    "role": "textbox",
+    "name": "Full name",
+    "locator": {
+     "by": "label",
+     "value": "Full name",
+     "nth": 0,
+     "of": 1
+    },
+    "rect": {
+     "x": 140,
+     "y": 182.390625,
+     "width": 547.125,
+     "height": 46
+    }
+   },
+   "value": "Asha Sen",
+   "secret": false,
+   "caseId": "sample"
+  },
+  {
+   "id": "489750c7-2ecc-4f61-b8ce-89170716271a",
+   "at": 1798500094862,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/"
+   },
+   "kind": "click",
+   "target": {
+    "tag": "a",
+    "type": null,
+    "role": "link",
+    "name": "Basket (1)",
+    "locator": {
+     "by": "role",
+     "role": "link",
+     "value": "Basket (1)",
+     "nth": 0,
+     "of": 1
+    },
+    "rect": {
+     "x": 1155.46875,
+     "y": 16,
+     "width": 84.53125,
+     "height": 27
+    }
+   },
+   "point": {
+    "x": 1197,
+    "y": 29
+   },
+   "photoId": "1a27a633-2fd6-453f-8708-e9b1bf45c277",
+   "caseId": "sample"
+  },
+  {
+   "id": "58831318-bb90-4bac-9156-8487cc5f6004",
+   "at": 1798500098049,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/checkout"
+   },
+   "kind": "fill",
+   "target": {
+    "tag": "input",
+    "type": "text",
+    "role": "textbox",
+    "name": "Card number",
+    "locator": {
+     "by": "label",
+     "value": "Card number",
+     "nth": 0,
+     "of": 1
+    },
+    "rect": {
+     "x": 140,
+     "y": 362.390625,
+     "width": 547.125,
+     "height": 46
+    }
+   },
+   "value": null,
+   "secret": true,
+   "caseId": "sample"
+  },
+  {
+   "id": "6a741eb2-9587-42a3-bd60-d876bfa9bb3e",
+   "at": 1798500095964,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/checkout"
+   },
+   "kind": "click",
+   "target": {
+    "tag": "input",
+    "type": "text",
+    "role": "textbox",
+    "name": "Full name",
+    "locator": {
+     "by": "label",
+     "value": "Full name",
+     "nth": 0,
+     "of": 1
+    },
+    "rect": {
+     "x": 140,
+     "y": 182.390625,
+     "width": 547.125,
+     "height": 46
+    }
+   },
+   "point": {
+    "x": 413,
+    "y": 205
+   },
+   "photoId": "cb012559-b3f9-45c4-a66b-4c7458b71e12",
+   "caseId": "sample"
+  },
+  {
+   "id": "74d12086-e3b1-4216-b3be-0811b8a48abd",
+   "at": 1798500094897,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/checkout"
+   },
+   "kind": "visit",
+   "url": "http://localhost:4173/checkout",
+   "title": "Checkout, Second Flush",
+   "how": "load",
+   "caseId": "sample"
+  },
+  {
+   "id": "7c286b73-31c3-48a4-83ec-0dedfeb413f1",
+   "at": 1798500096888,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/checkout"
+   },
+   "kind": "choose",
+   "target": {
+    "tag": "select",
+    "type": null,
+    "role": "combobox",
+    "name": "Deliver to",
+    "locator": {
+     "by": "role",
+     "role": "combobox",
+     "value": "Deliver to",
+     "nth": 0,
+     "of": 1
+    },
+    "rect": {
+     "x": 140,
+     "y": 273.390625,
+     "width": 547.125,
+     "height": 44
+    }
+   },
+   "value": "Bengaluru",
+   "caseId": "sample"
+  },
+  {
+   "id": "82eb0998-c45a-44b7-aafd-7d936a137cfe",
+   "at": 1798500097044,
    "view": {
     "width": 1280,
     "height": 720,
@@ -482,45 +378,150 @@
     "x": 413,
     "y": 385
    },
-   "photoId": "952f46f0-ffbb-443c-b4d9-5ab1ffed6fed",
+   "photoId": "edabeaa1-3361-44a7-87a1-cfcbf5b16c2f",
+   "caseId": "sample"
+  },
+  {
+   "at": 1798500100070,
+   "kind": "request",
+   "method": "POST",
+   "url": "http://localhost:4173/api/orders",
+   "requestBody": "{\"name\":\"Asha Sen\",\"city\":\"Bengaluru\",\"cardNumber\":\"[redacted]\",\"coupon\":\"monsoon10\",\"gift\":\"on\",\"items\":[{\"name\":\"Assam CTC\",\"price\":280}]}",
+   "status": 500,
+   "ms": 5,
+   "trace": "x-correlation-id: 7f3c1e52-order-svc",
+   "responseBody": "{\"title\":\"Object reference not set to an instance of an object.\",\"status\":500,\"detail\":\"Coupon lookup failed for 'monsoon10'\"}",
+   "id": "a272a697-a5b1-43a3-a0e2-6b0f24c51ed7",
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/checkout"
+   },
+   "photoId": "9424ba30-afce-4efa-b5c0-866afd5b0c35",
+   "caseId": "sample"
+  },
+  {
+   "id": "ad3e048a-c98b-4e7b-9ccd-46b423a65689",
+   "at": 1798500099133,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/checkout"
+   },
+   "kind": "fill",
+   "target": {
+    "tag": "input",
+    "type": "text",
+    "role": "textbox",
+    "name": "Coupon",
+    "locator": {
+     "by": "label",
+     "value": "Coupon",
+     "nth": 0,
+     "of": 1
+    },
+    "rect": {
+     "x": 140,
+     "y": 453.390625,
+     "width": 547.125,
+     "height": 46
+    }
+   },
+   "value": "monsoon10",
+   "secret": false,
+   "caseId": "sample"
+  },
+  {
+   "id": "bbf04324-fa4a-492c-ac13-3597f3992a8b",
+   "at": 1798500094016,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/"
+   },
+   "kind": "click",
+   "target": {
+    "tag": "button",
+    "type": null,
+    "role": "button",
+    "name": "Add to basket",
+    "locator": {
+     "by": "role",
+     "role": "button",
+     "value": "Add to basket",
+     "nth": 1,
+     "of": 6
+    },
+    "rect": {
+     "x": 663.34375,
+     "y": 330.390625,
+     "width": 121.3125,
+     "height": 35
+    }
+   },
+   "point": {
+    "x": 724,
+    "y": 347
+   },
+   "photoId": "acb793f5-4443-49ea-8d43-c6c3f489c9db",
+   "caseId": "sample"
+  },
+  {
+   "id": "f82a0b9e-3a36-4060-a918-06de876bcfed",
+   "kind": "scene",
+   "at": 1798500101634,
+   "view": {
+    "width": 1280,
+    "height": 720,
+    "scrollX": 0,
+    "scrollY": 0,
+    "url": "http://localhost:4173/checkout"
+   },
+   "photoId": "581bdcfa-a184-48d2-bdb9-abe270bdb465",
    "caseId": "sample"
   }
  ],
  "photos": [
   {
-   "id": "0d9959b4-d058-4c02-a904-6c9405534612",
+   "id": "1a27a633-2fd6-453f-8708-e9b1bf45c277",
    "file": "photo-1.jpg"
   },
   {
-   "id": "13a9230f-ea9a-4b1b-8e73-92e934fee8af",
+   "id": "581bdcfa-a184-48d2-bdb9-abe270bdb465",
    "file": "photo-2.jpg"
   },
   {
-   "id": "149d4962-14d7-4b6c-abde-99c641b54511",
+   "id": "86b1de6d-5a84-41b0-b8e7-b337cbcd3da8",
    "file": "photo-3.jpg"
   },
   {
-   "id": "157430f0-4d05-41a6-a55f-af38b0fcfac4",
+   "id": "9424ba30-afce-4efa-b5c0-866afd5b0c35",
    "file": "photo-4.jpg"
   },
   {
-   "id": "2dbbc4a7-6a74-48a3-a2c7-6ab6ddf09b62",
+   "id": "96c811c0-bca3-4620-8037-a0a6e25f84ad",
    "file": "photo-5.jpg"
   },
   {
-   "id": "6568ae41-544f-4ff0-a167-af0305c666d7",
+   "id": "acb793f5-4443-49ea-8d43-c6c3f489c9db",
    "file": "photo-6.jpg"
   },
   {
-   "id": "952f46f0-ffbb-443c-b4d9-5ab1ffed6fed",
+   "id": "cb012559-b3f9-45c4-a66b-4c7458b71e12",
    "file": "photo-7.jpg"
   },
   {
-   "id": "d3c91d60-131a-4928-96c0-49c0b1f4406d",
+   "id": "e877655a-2bbe-4a22-aa71-6b498c7abb07",
    "file": "photo-8.jpg"
   },
   {
-   "id": "fce4944c-6c4a-438d-9d92-3abef1cbb9fc",
+   "id": "edabeaa1-3361-44a7-87a1-cfcbf5b16c2f",
    "file": "photo-9.jpg"
   }
  ]

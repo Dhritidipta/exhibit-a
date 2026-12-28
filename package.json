@@ -9,6 +9,6 @@
   "scripts": {
     "demo": "node demo/server.mjs",
     "test": "node --test test/unit/*.test.mjs",
-    "test:e2e": "node --test --test-timeout=60000 test/e2e/*.test.mjs"
+    "test:e2e": "node --test --test-force-exit --test-timeout=60000 test/e2e/*.test.mjs"
   }
 }

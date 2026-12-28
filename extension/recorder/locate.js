@@ -104,7 +104,11 @@
       if (nth >= 0) return { by: 'testid', value: testId, nth, of };
     }
     const isField = el.matches('input,select,textarea');
-    const label = isField ? labelOf(el) : '';
+    // Playwright's getByLabel reads these two differently, so they go by role instead: a label wrapped
+    // around a list or text area (it counts the contents), and a name joined from several elements.
+    const wrapped = el.matches('label select, label textarea') && !el.hasAttribute('aria-label');
+    const joined = /\S\s+\S/.test(el.getAttribute('aria-labelledby') ?? '');
+    const label = isField && !wrapped && !joined ? labelOf(el) : '';
     if (label && label.length <= MAX_NAME && !['submit', 'button', 'reset'].includes(el.type)) {
       const { nth, of } = placeAmong(el, 'input,select,textarea', (peer) => labelOf(peer) === label);
       if (nth >= 0) return { by: 'label', value: label, nth, of };

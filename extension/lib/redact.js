@@ -1,6 +1,6 @@
 import '../recorder/sensitive.js';
 
-const { soundsSecret } = globalThis.exhibitA;
+const { soundsSecret, looksLikeCard } = globalThis.exhibitA;
 
 export const REDACTED = '[redacted]';
 
@@ -44,7 +44,7 @@ function scrubValue(value, name) {
   if (typeof value === 'object') {
     return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, scrubValue(child, key)]));
   }
-  if (name && soundsSecret(name)) return REDACTED;
+  if ((name && soundsSecret(name)) || looksLikeCard(String(value))) return REDACTED;
   return typeof value === 'string' ? scrubText(value) : value;
 }
 
@@ -57,7 +57,7 @@ export function scrubBody(body) {
   } catch { /* not JSON, or JSON cut short */ }
   if (/^[\w.%+\-[\]]+=[^\s]*$/.test(body)) {
     const form = new URLSearchParams(body);
-    for (const name of [...form.keys()]) if (soundsSecret(name)) form.set(name, 'redacted');
+    for (const [name, value] of [...form]) if (soundsSecret(name) || looksLikeCard(value)) form.set(name, 'redacted');
     return form.toString();
   }
   // Truncated JSON cannot be parsed, so blank quoted values that follow a secret key.

@@ -27,10 +27,14 @@
     let address = null;
 
     const unsaved = new Set();
-    const send = (message) => {
+    const send = async (message) => {
+      // Reloading or removing the extension leaves this script behind with nobody to talk to.
+      if (!chrome.runtime?.id) return finish();
       const answer = chrome.runtime.sendMessage({ ...message, channel }).catch(() => null);
       unsaved.add(answer);
-      return answer.finally(() => unsaved.delete(answer));
+      const result = await answer;
+      unsaved.delete(answer);
+      return result;
     };
     const view = () => ({
       width: innerWidth, height: innerHeight, scrollX: Math.round(scrollX), scrollY: Math.round(scrollY), url: location.href,
@@ -45,7 +49,7 @@
 
     // Photos ---------------------------------------------------------------
     function isSecret(field) {
-      return field.type === 'password' || ns.soundsSecret(...ns.fieldHints(field));
+      return field.type === 'password' || ns.soundsSecret(...ns.fieldHints(field)) || ns.looksLikeCard(field.value);
     }
 
     function maskSecrets() {
@@ -179,7 +183,11 @@
     }, { signal });
 
     // Client-side routers change the address without loading a page.
-    const watch = setInterval(() => { strip.tick(); noteAddress('route'); }, 250);
+    const watch = setInterval(() => {
+      if (!chrome.runtime?.id) return finish();
+      strip.tick();
+      return noteAddress('route');
+    }, 250);
 
     function finish() {
       if (signal.aborted) return;

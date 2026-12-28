@@ -3,7 +3,7 @@
   "name": "Exhibit A",
   "version": "1.0.0",
   "description": "Records a bug while you reproduce it, then writes the report. Everything stays on this computer.",
-  "minimum_chrome_version": "120",
+  "minimum_chrome_version": "123",
   "permissions": ["activeTab", "scripting", "storage"],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": { "default_title": "Exhibit A: start recording" },

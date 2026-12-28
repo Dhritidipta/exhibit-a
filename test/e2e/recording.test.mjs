@@ -226,6 +226,37 @@ test('never photographs another tab, and closes the case when its tab closes', a
   await other.close();
 });
 
+test('takes a note, survives the Back button and stops from the strip', async () => {
+  const page = await browser.context.newPage();
+  await page.goto(origin);
+  await browser.clickIcon(page);
+  await until(() => page.locator('exhibit-a-strip').count(), 'the strip');
+  await page.goto(`${origin}/checkout`);
+  await until(() => page.locator('exhibit-a-strip').count(), 'the strip at checkout');
+  await page.goBack();
+  await until(() => page.locator('exhibit-a-strip').count(), 'the strip after going back');
+  await pause(page);
+
+  // The strip's insides are closed to the page, so aim by position: Stop is last, Note before it.
+  const press = async (fromRight) => {
+    const box = await page.locator('exhibit-a-strip').boundingBox();
+    await page.mouse.click(box.x + box.width - fromRight, box.y + box.height - 20);
+  };
+  await press(85);
+  await page.keyboard.type('the count is wrong');
+  await page.keyboard.press('Enter');
+  await pause(page, 900);
+  const opening = browser.context.waitForEvent('page');
+  await press(30);
+  const casePage = await opening;
+  await casePage.locator('.exhibit').first().waitFor();
+  const steps = await casePage.locator('.exhibit .what').allInnerTexts();
+  assert.deepEqual(steps.map((text) => text.replace(/ \+.*/, '').replace(origin, '')),
+    ['Open /', 'Arrive at /checkout', 'Arrive at /', 'Note: the count is wrong', 'Stop recording']);
+  await casePage.close();
+  await page.close();
+});
+
 test('opens the sample case', async () => {
   const page = await browser.context.newPage();
   const errors = errorsOf(page);
