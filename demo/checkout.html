@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Checkout, Second Flush</title><link rel="stylesheet" href="shop.css"><link rel="icon" href="data:,"></head>
+<body><header><a href="/">Second Flush</a></header>
+<main><h1>Checkout</h1>
+<form id="order" class="order"><div>
+<label>Full name <input name="name" autocomplete="off" required></label>
+<label>Deliver to <select name="city"><option>Kolkata</option><option>Bengaluru</option><option>Pune</option></select></label>
+<label>Card number <input name="cardNumber" autocomplete="off" inputmode="numeric" required></label>
+<label>Coupon <input name="coupon" autocomplete="off"></label>
+<label class="tick"><input type="checkbox" name="gift"> Wrap it as a gift</label></div>
+<aside><h2>Your order</h2><ul id="lines"></ul><p class="total">Total <b id="total"></b></p><button>Place order</button><p id="result" role="status"></p></aside>
+</form></main><script src="checkout.js"></script></body></html>

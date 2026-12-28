@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>All cases · Exhibit A</title>
+  <link rel="icon" href="../icons/32.png">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="archive.css">
+</head>
+<body>
+  <nav class="bar" aria-label="Exhibit A"><span class="brand"><span class="tent">A</span> Exhibit A</span></nav>
+  <main>
+    <p id="blocked" class="blocked" role="alert" hidden>Chrome doesn't let extensions record that page. Browser settings, the Web Store and new tabs are off limits. Open a website and try there.</p>
+    <header class="intro">
+      <h1>Catch the bug once. Let the evidence do the talking.</h1>
+      <ol>
+        <li>Open the page with the bug and click the Exhibit A icon, or press <kbd id="shortcut">Alt+Shift+E</kbd>.</li>
+        <li>Make the bug happen. Each click, typed value, error and failed request is noted, with photos.</li>
+        <li>Press Stop. The case opens with the likely culprit on top, ready to paste into a ticket.</li>
+      </ol>
+      <p>Everything stays in this browser. Passwords, card numbers and tokens are hidden before anything is saved.</p>
+    </header>
+    <section aria-labelledby="cases-title">
+      <div class="list-head"><h2 id="cases-title">Cases</h2><button class="btn" id="sample">Open the sample case</button></div>
+      <ul id="cases" class="cases"></ul>
+    </section>
+  </main>
+  <div id="toast" role="status"></div>
+  <script type="module" src="archive.js"></script>
+</body>
+</html>

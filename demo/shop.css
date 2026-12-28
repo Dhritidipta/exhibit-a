@@ -1,0 +1,11 @@
+body{margin:0;background:#f4f7f2;color:#20301f;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:#1f4a34;color:#fff;display:flex;justify-content:space-between;padding:16px 40px}header a{color:#fff;text-decoration:none;font-weight:600;font-size:18px}
+main{max-width:1000px;margin:0 auto;padding:32px 40px}h1{font-size:32px;line-height:1.2;margin:0 0 24px}h2{font-size:18px;margin:0}
+.teas{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.teas li{background:#fff;border-radius:10px;overflow:hidden}.teas i{display:block;height:84px}.teas h2,.teas p{margin:0;padding:0 16px}.teas h2{padding-top:14px}.teas p{color:#5b6b59;font-size:14px;min-height:42px}
+.teas footer{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 16px}
+button{background:#1f4a34;color:#fff;border:0;border-radius:6px;padding:9px 14px;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.order{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:start}label{display:block;font-weight:600;margin-bottom:16px}
+input:not([type=checkbox]),select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;border:1px solid #b9c5b6;border-radius:6px;font:inherit;background:#fff}
+aside{background:#fff;border-radius:10px;padding:20px}aside ul{padding-left:18px}aside button{width:100%;padding:13px;font-size:16px}.total{display:flex;justify-content:space-between}
+.bad{color:#a3261c;font-weight:600}.good{color:#1f6a3d;font-weight:600}

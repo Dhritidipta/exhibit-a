@@ -1,0 +1,67 @@
+import '../recorder/sensitive.js';
+
+const { soundsSecret } = globalThis.exhibitA;
+
+export const REDACTED = '[redacted]';
+
+const TOKEN_SHAPES = [
+  [/\b(Bearer|Basic)\s+[\w\-.~+/]+=*/gi, `$1 ${REDACTED}`],
+  [/\beyJ[\w-]+\.[\w-]+\.[\w-]*/g, REDACTED],
+  [/\b(?:AKIA|ASIA)[A-Z\d]{16}\b/g, REDACTED],
+  [/\bgh[pousr]_[A-Za-z\d]{20,}\b/g, REDACTED],
+];
+
+const QUERY_PAIR = /([?&#])([^=&#\s]{1,60})=([^&#\s:)"'<>]+)/g;
+
+/** Removes credentials recognisable by shape, and secret parameters of any URL quoted in the text (stack traces do that). */
+export const scrubText = (text) =>
+  TOKEN_SHAPES.reduce((out, [shape, replacement]) => out.replace(shape, replacement), String(text ?? ''))
+    .replace(QUERY_PAIR, (pair, mark, name) => (soundsSecret(name) ? `${mark}${name}=redacted` : pair));
+
+/** Blanks query parameters with secret-sounding names, and any user:password@. */
+export function scrubUrl(address) {
+  let url;
+  try {
+    url = new URL(address);
+  } catch {
+    return scrubText(address);
+  }
+  if (url.username || url.password) {
+    url.username = '';
+    url.password = '';
+  }
+  for (const name of [...url.searchParams.keys()]) {
+    if (soundsSecret(name)) url.searchParams.set(name, 'redacted');
+  }
+  const fragment = new URLSearchParams(url.hash.slice(1));
+  if ([...fragment.keys()].some((name) => soundsSecret(name))) url.hash = 'redacted';
+  return scrubText(url.href);
+}
+
+function scrubValue(value, name) {
+  if (value === null) return value;
+  if (Array.isArray(value)) return value.map((item) => scrubValue(item, name));
+  if (typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, scrubValue(child, key)]));
+  }
+  if (name && soundsSecret(name)) return REDACTED;
+  return typeof value === 'string' ? scrubText(value) : value;
+}
+
+/** Scrubs a request or response body: JSON by key, forms by field, the rest by shape. */
+export function scrubBody(body) {
+  if (body == null) return null;
+  try {
+    const data = JSON.parse(body);
+    if (data && typeof data === 'object') return JSON.stringify(scrubValue(data));
+  } catch { /* not JSON, or JSON cut short */ }
+  if (/^[\w.%+\-[\]]+=[^\s]*$/.test(body)) {
+    const form = new URLSearchParams(body);
+    for (const name of [...form.keys()]) if (soundsSecret(name)) form.set(name, 'redacted');
+    return form.toString();
+  }
+  // Truncated JSON cannot be parsed, so blank quoted values that follow a secret key.
+  const byKey = String(body).replace(/"([^"\\]{1,60})"\s*:\s*("(?:[^"\\]|\\.)*"?|-?[\d.]+)/g, (pair, key) =>
+    soundsSecret(key) ? `"${key}":"${REDACTED}"` : pair);
+  return scrubText(byKey);
+}
