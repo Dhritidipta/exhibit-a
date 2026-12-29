@@ -1,6 +1,5 @@
 {
   "name": "exhibit-a",
-  "version": "1.0.0",
   "private": true,
   "description": "Chrome extension that records a bug while you reproduce it and writes the report",
   "type": "module",
