@@ -1,0 +1,21 @@
+main { max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+.meta { display: block; color: var(--quiet); font-size: 14px; font-weight: 400; }
+h1 { font: 600 clamp(24px, 3vw, 36px)/1.2 var(--sign); }
+h2 { font: 600 20px/1.35 var(--sign); margin-bottom: 10px; }
+.verdict { background: var(--marker); color: var(--on-marker); padding: 18px 22px; border-radius: 3px; font-size: 17px; overflow-wrap: anywhere; }
+
+table { width: 100%; border-collapse: collapse; background: var(--sheet); border-radius: 3px; }
+th, td { padding: 11px 14px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+tr + tr, tbody tr:first-child { border-top: 1px solid var(--rule); }
+.sides { table-layout: fixed; }
+.sides th { font: 600 17px/1.35 var(--sign); }
+.sides td + td, .sides th + th { border-left: 1px solid var(--rule); }
+.differs { background: color-mix(in srgb, var(--marker) 22%, var(--sheet)); box-shadow: inset 5px 0 0 var(--marker); }
+.step { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
+.step p { padding-top: 3px; line-height: 1.4; }
+.fault { color: var(--fault); font-size: 13.5px; }
+.missing { color: var(--quiet); }
+.around th { font-weight: 600; }
+.around tbody th { font-weight: 400; color: var(--quiet); }
+
+@media (max-width: 600px) { main { padding: 16px; } .step { grid-template-columns: 1fr; gap: 4px; } }

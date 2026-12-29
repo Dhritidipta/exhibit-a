@@ -19,6 +19,8 @@ export function incidentDetail(incident) {
     if (incident.trace) parts.push(incident.trace);
     if (incident.requestBody) parts.push(`Sent:\n${pretty(incident.requestBody)}`);
     if (incident.responseBody) parts.push(`Received:\n${pretty(incident.responseBody)}`);
+  } else if (incident.kind === 'silence') {
+    parts.push('Nothing on the page changed in the second after the click, and no error was raised.');
   } else if (incident.kind === 'resource') {
     parts.push(incident.url);
   } else {

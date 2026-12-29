@@ -59,6 +59,10 @@ pre { margin: 0; padding: 12px; background: var(--sunk); font: 13px/1.55 var(--m
 .env dt { color: var(--quiet); }
 .env dd { margin: 0; overflow-wrap: anywhere; }
 
+.env .row { align-items: center; margin-top: 8px; }
+.env .row label { font-weight: 400; }
+.env select { flex: 0 1 420px; min-width: 0; padding: 7px 10px; font: inherit; font-weight: 400; color: inherit; background: var(--sunk); border: 1px solid var(--rule); border-radius: 4px; }
+
 @media (max-width: 900px) {
   main { padding: 16px; }
   .desk, .statement, .suspect { grid-template-columns: 1fr; }

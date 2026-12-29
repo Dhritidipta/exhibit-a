@@ -14,6 +14,9 @@ export function letterFor(index) {
   return out;
 }
 
+/** The sample is not one of the person's own cases, so it has no number. */
+export const caseName = ({ number }) => (number ? `Case ${number}` : 'Sample case');
+
 const ROLE_WORDS = {
   textbox: 'field', searchbox: 'search field', spinbutton: 'number field', combobox: 'list', listbox: 'list', menuitem: 'menu item', slider: 'slider',
 };
@@ -57,6 +60,7 @@ export function describeIncident(incident) {
   switch (incident.kind) {
     case 'exception': return incident.rejected ? `Unhandled rejection: ${firstLine(incident.text)}` : firstLine(incident.text);
     case 'console': return firstLine(incident.text);
+    case 'silence': return `The ${describeTarget(incident.target)} showed no reaction`.replace('The a ', 'A ');
     case 'resource': return `Could not load <${incident.tag}> ${incident.url}`;
     case 'request': {
       const call = `${incident.method} ${pathOf(incident.url)}`;
@@ -71,6 +75,7 @@ export function describeIncident(incident) {
 export function incidentLabel(incident) {
   if (incident.kind === 'console') return incident.level === 'warn' ? 'Console warning' : 'Console error';
   if (incident.kind === 'exception') return 'Uncaught error';
+  if (incident.kind === 'silence') return 'No reaction';
   if (incident.kind === 'resource') return 'Missing file';
   return incident.status > 0 && incident.status < 400 ? 'Slow request' : 'Failed request';
 }

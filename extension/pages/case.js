@@ -1,5 +1,5 @@
 import {
-  buildCase, culpritSentence, describeIncident, describeStep, formatDelay, incidentLabel, weigh,
+  buildCase, caseName, culpritSentence, describeIncident, describeStep, formatDelay, incidentLabel, weigh,
 } from '../lib/case.js';
 import { environmentRows, incidentDetail, toCurl, toMarkdown, toPlaywright } from '../lib/exporters.js';
 import { toHtml } from '../lib/html-report.js';
@@ -20,6 +20,7 @@ let selected = 0;
 let replay = null;
 let blackout = false;
 let everyPhoto = false;
+let otherCases = [];
 const undoStack = [];
 
 async function load() {
@@ -30,6 +31,7 @@ async function load() {
     return;
   }
   const [allEvents, allPhotos] = await Promise.all([store.getEvents(caseId), store.getPhotos(caseId)]);
+  otherCases = (await store.listCases()).filter(({ id, endedAt }) => id !== caseId && endedAt);
   events = allEvents;
   photos = new Map(allPhotos.map(({ id, blob }) => [id, { blob, url: URL.createObjectURL(blob) }]));
   model = buildCase(events, new Set(photos.keys()));
@@ -44,7 +46,7 @@ const indexOfLetter = (letter) => Math.max(0, model.exhibits.findIndex((exhibit)
 
 function render() {
   document.title = `${record.title} · Exhibit A`;
-  page.replaceChildren(renderHeading(), renderSuspect(), h('div', { className: 'desk' }, renderList(), renderStage()), renderStatement(), renderEnvironment());
+  page.replaceChildren(renderHeading(), renderSuspect(), h('div', { className: 'desk' }, renderList(), renderStage()), renderStatement(), renderComparison(), renderEnvironment());
   showCurrentInList();
 }
 
@@ -68,7 +70,7 @@ function renderHeading() {
   };
   const length = record.endedAt ? `, ${formatDelay(record.endedAt - record.startedAt)} long` : '';
   return h('header', {},
-    h('p', { className: 'meta' }, `${record.number ? `Case ${record.number}` : 'Sample case'}, recorded ${formatDate(record.startedAt)}${length}`),
+    h('p', { className: 'meta' }, `${caseName(record)}, recorded ${formatDate(record.startedAt)}${length}`),
     h('h1', {}, h('textarea', {
       className: 'title', rows: 1, value: record.title, 'aria-label': 'Case title', onchange: save,
       onkeydown: (event) => { if (event.key === 'Enter') { event.preventDefault(); event.target.blur(); } },
@@ -194,6 +196,21 @@ function renderStatement() {
   return h('section', { className: 'statement' },
     field('expected', 'What should have happened?', 'The order goes through and a confirmation appears.'),
     field('actual', 'What happened instead?', model.culprit ? 'The page showed an error.' : 'The total was wrong.'));
+}
+
+/** A bug that happens to one person and not to another shows itself when the two are laid side by side. */
+function renderComparison() {
+  const heading = h('h2', {}, 'Does it work for someone else, or with other values?');
+  if (!otherCases.length) {
+    return h('section', { className: 'env' }, heading,
+      h('p', { className: 'meta' }, 'Record the same steps where they do work. Then come back here to see where the two part ways.'));
+  }
+  const choice = h('select', { id: 'other-case' }, otherCases.map((other) =>
+    h('option', { value: other.id }, `${caseName(other)}: ${other.title}`)));
+  const compare = () => { location.href = `compare.html?${new URLSearchParams({ left: caseId, right: choice.value })}`; };
+  return h('section', { className: 'env' }, heading,
+    h('div', { className: 'row' },
+      h('label', { htmlFor: 'other-case' }, 'Compare with'), choice, h('button', { className: 'btn', onclick: compare }, 'Compare')));
 }
 
 function renderEnvironment() {

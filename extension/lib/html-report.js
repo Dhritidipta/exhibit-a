@@ -1,4 +1,4 @@
-import { culpritSentence, describeIncident, describeStep, incidentLabel } from './case.js';
+import { caseName, culpritSentence, describeIncident, describeStep, incidentLabel } from './case.js';
 import { environmentRows, incidentDetail } from './exporters.js';
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -52,7 +52,7 @@ export function toHtml({ record, exhibits, culprit }, images) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <title>${record.title}</title><style>${new Markup(CSS)}</style></head><body><main>
-<p class="meta">Case ${record.number}, recorded ${new Date(record.startedAt).toLocaleString()}</p>
+<p class="meta">${caseName(record)}, recorded ${new Date(record.startedAt).toLocaleString()}</p>
 <h1>${record.title}</h1>
 ${culprit && html`<div class="suspect"><strong>Prime suspect, going by timing</strong>${culpritSentence(culprit)}</div>`}
 <div class="two">${record.expected && html`<div class="card"><b>Expected</b>

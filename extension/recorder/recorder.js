@@ -27,6 +27,8 @@
     let lastPhoto = null;
     let lastAftermath = 0;
     let address = null;
+    let lastMoment = 0;
+    let stopWatching = () => {};
 
     const unsaved = new Set();
     const send = async (message) => {
@@ -41,9 +43,11 @@
     const view = () => ({
       width: innerWidth, height: innerHeight, scrollX: Math.round(scrollX), scrollY: Math.round(scrollY), url: location.href,
     });
+    // Typing and the Enter after it can fall in the same millisecond, and must keep their order.
+    const nextMoment = () => { lastMoment = Math.max(Date.now(), lastMoment + 1); return lastMoment; };
     const record = (event) => {
       strip.count();
-      return send({ type: 'event', event: { id: crypto.randomUUID(), at: Date.now(), view: view(), ...event } });
+      return send({ type: 'event', event: { id: crypto.randomUUID(), at: nextMoment(), view: view(), ...event } });
     };
     const isOwn = (event) => event.composedPath().includes(strip.host);
     const on = (target, type, handler) =>
@@ -148,6 +152,14 @@
       const { x, y, width, height } = target.rect;
       const point = byKeyboard ? { x: x + width / 2, y: y + height / 2 } : { x: event.clientX, y: event.clientY };
       record({ kind: 'click', target, point, photoId: byKeyboard ? photo() : recentPhoto() });
+      stopWatching();
+      stopWatching = ns.watchForReaction(el, target.role, {
+        ignored: strip.host,
+        onSilence: () => {
+          send({ type: 'event', event: { kind: 'silence', target, id: crypto.randomUUID(), at: Date.now(), view: view(), photoId: null } });
+          strip.incident(true);
+        },
+      });
     });
 
     const recentPhoto = () => (lastPhoto && Date.now() - lastPhoto.at < 5000 ? lastPhoto.id : null);
@@ -174,6 +186,7 @@
         return;
       }
       if (!FINDING_KINDS.has(finding?.kind)) return;
+      stopWatching(); // An error says more than silence does.
       const serious = !(finding.kind === 'console' && finding.level === 'warn');
       const due = serious && Date.now() - lastAftermath > AFTERMATH_GAP_MS;
       const photoId = due ? crypto.randomUUID() : null;
@@ -195,6 +208,7 @@
     function finish() {
       if (signal.aborted) return;
       cleanup.abort();
+      stopWatching();
       clearInterval(watch);
       document.dispatchEvent(new CustomEvent(`${channel}:stop`));
       for (const [field, style] of masked) field.style.webkitTextSecurity = style;

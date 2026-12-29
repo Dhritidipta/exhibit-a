@@ -205,6 +205,49 @@ test('handles keyboard use, routes, console errors, dead links and rejections', 
   server.close();
 });
 
+test('notices buttons that do nothing, and only those', async () => {
+  const server = serve(`<title>Silent</title><input aria-label="Name" value="Asha"><dialog>Hello</dialog>
+    <button>Dead</button>
+    <button onclick="document.querySelector('input').value = ''">Empties a field</button>
+    <button onclick="document.querySelector('dialog').show()">Opens a dialog</button>
+    <button onclick="setTimeout(() => document.body.append('done'), 500)">Answers late</button>
+    <button onclick="console.error('broken')">Logs an error</button>
+    <x-shell></x-shell>
+    <script>
+      const root = document.querySelector('x-shell').attachShadow({ mode: 'open' });
+      root.innerHTML = '<button>Lives in a component</button><p></p>';
+      root.querySelector('button').onclick = () => { root.querySelector('p').textContent = 'hi'; };
+    </script>`);
+  const page = await browser.context.newPage();
+  await page.goto(`http://localhost:${await listen(server)}`);
+  await browser.clickIcon(page);
+  await until(() => page.locator('exhibit-a-strip').count(), 'the strip');
+  for (const name of ['Empties a field', 'Opens a dialog', 'Answers late', 'Logs an error', 'Lives in a component', 'Dead']) {
+    await page.getByRole('button', { name }).click();
+    await pause(page, 1150);
+  }
+  const casePage = await stopAndOpenCase(page);
+  const { events, cases } = await browser.dump();
+  const { id } = cases.sort((a, b) => b.startedAt - a.startedAt)[0];
+  const silent = events.filter(({ caseId, kind }) => caseId === id && kind === 'silence');
+  assert.deepEqual(silent.map(({ target }) => target.name), ['Dead']);
+  assert.match(await casePage.locator('.exhibits').innerText(), /No reaction: The “Dead” button showed no reaction/);
+
+  // Any two finished cases can be compared, so hold it against the sample.
+  await casePage.goto(browser.urlOf('pages/archive.html'));
+  await casePage.getByRole('button', { name: 'Open the sample case' }).click();
+  await casePage.locator('#photo img').waitFor();
+  await casePage.locator('#other-case').selectOption(id);
+  await casePage.getByRole('button', { name: 'Compare' }).click();
+  await casePage.locator('.verdict').waitFor();
+  assert.match(await casePage.locator('.verdict').innerText(), /They part at Exhibit/);
+  await casePage.getByRole('button', { name: 'Copy comparison' }).click();
+  assert.match(await casePage.evaluate(() => navigator.clipboard.readText()), /compared\n/);
+  await casePage.close();
+  await page.close();
+  server.close();
+});
+
 test('never photographs another tab, and closes the case when its tab closes', async () => {
   const page = await browser.context.newPage();
   await page.goto(origin);
