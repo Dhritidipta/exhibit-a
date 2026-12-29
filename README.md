@@ -4,6 +4,10 @@ A Chrome extension that records a bug while you reproduce it, then writes the bu
 
 ![A case with its prime suspect and lettered exhibits](docs/case.jpg)
 
+## What it is for
+
+A good bug report takes longer to write than the bug takes to happen, so most are missing something. Exhibit A writes down what you did and what the page did, while it happens.
+
 Click the icon, make the bug happen, press Stop. You get a case file with:
 
 - every click, typed value and page change as a lettered exhibit, with a photo and a marker on the spot
@@ -15,9 +19,10 @@ From there you can copy the report as Markdown for Jira or GitHub, save it as on
 
 ## Install
 
-1. Open `chrome://extensions` and turn on **Developer mode** (top right).
-2. Click **Load unpacked** and choose the `extension` folder in this repository.
-3. Pin Exhibit A from the puzzle-piece menu. A welcome page opens with a sample case.
+1. Download `exhibit-a.zip` from the [latest release](https://github.com/Dhritidipta/exhibit-a/releases/latest) and unzip it somewhere it can stay.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the unzipped `exhibit-a` folder. If you cloned this repository, choose `extension` instead.
+4. Pin Exhibit A from the puzzle-piece menu. A welcome page opens with a sample case.
 
 The shortcut is `Alt+Shift+E`. Change it at `chrome://extensions/shortcuts`. Right-click the icon and choose **Options** to see all your cases.
 
@@ -37,7 +42,7 @@ Nothing leaves your computer. The extension makes no network requests of its own
 
 It does not ask to read all your sites. The access ends when the tab moves to another site, so the icon shows `||` there and one more click carries on.
 
-Passwords, card numbers, PINs, one-time codes and tokens are recognised by field name or shape and dropped before anything is stored. In photos those fields show dots. The recogniser can miss an oddly named field, and photos show whatever else was on the page, so look through a case before you share it. **Black out** paints over part of a photo for good.
+Passwords, card numbers, PINs, one-time codes and tokens are recognised by field name or shape and dropped before anything is stored. In photos those fields show dots. The recogniser can miss an oddly named field, or one inside an iframe or web component, and photos show whatever else was on the page. So look through a case before you share it. **Black out** paints over part of a photo for good.
 
 ## Limits
 
@@ -70,3 +75,11 @@ npm run test:e2e    # the real extension in Chromium, needs Playwright
 ```
 
 The browser tests need `npm install --no-save playwright` and `npx playwright install chromium` once. They click the real toolbar icon, so permissions behave as they do for you. `node test/e2e/make-sample.mjs` records the sample case again.
+
+## Releases
+
+Every push to `main` runs the logic tests. To release, raise the version in `extension/manifest.json` in your change. When that reaches `main`, GitHub makes the release with its notes and download. A version that is already out is never replaced.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
