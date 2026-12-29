@@ -87,8 +87,10 @@ export function toCurl({ method, url, requestBody }) {
 
 // Playwright -----------------------------------------------------------------------
 
-const quote = (text) => JSON.stringify(String(text)).replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
-const oneLine = (text) => String(text).replace(/\s+/g, ' ');
+// Characters that end a line in JavaScript or C#, besides those that JSON escapes.
+const LINE_ENDS = /[\u0085\u2028\u2029]/g;
+const quote = (text) => JSON.stringify(String(text)).replace(LINE_ENDS, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+const oneLine = (text) => String(text).replace(/[\s\u0085]+/g, ' ');
 const pascal = (text) => text.replace(/(^|[^\p{L}\p{N}]+)(\p{L}|\p{N})?/gu, (_, gap, char) => (char ?? '').toUpperCase());
 
 const LANGUAGES = {

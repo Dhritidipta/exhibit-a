@@ -13,10 +13,16 @@ const TOKEN_SHAPES = [
 
 const QUERY_PAIR = /([?&#])([^=&#\s]{1,60})=([^&#\s:)"'<>]+)/g;
 
-/** Removes credentials recognisable by shape, and secret parameters of any URL quoted in the text (stack traces do that). */
+const JSON_PAIR = /"([^"\\]{1,60})"\s*:\s*("(?:[^"\\]|\\.)*"?|-?[\d.]+)/g;
+
+/**
+ * Removes credentials recognisable by shape, secret parameters of any URL quoted in the text (stack traces do that),
+ * and values that follow a secret key in logged or cut short JSON.
+ */
 export const scrubText = (text) =>
   TOKEN_SHAPES.reduce((out, [shape, replacement]) => out.replace(shape, replacement), String(text ?? ''))
-    .replace(QUERY_PAIR, (pair, mark, name) => (soundsSecret(name) ? `${mark}${name}=redacted` : pair));
+    .replace(QUERY_PAIR, (pair, mark, name) => (soundsSecret(name) ? `${mark}${name}=redacted` : pair))
+    .replace(JSON_PAIR, (pair, key) => (soundsSecret(key) ? `"${key}":"${REDACTED}"` : pair));
 
 /** Blanks query parameters with secret-sounding names, and any user:password@. */
 export function scrubUrl(address) {
@@ -40,11 +46,12 @@ export function scrubUrl(address) {
 
 function scrubValue(value, name) {
   if (value === null) return value;
+  if (name && soundsSecret(name)) return REDACTED;
   if (Array.isArray(value)) return value.map((item) => scrubValue(item, name));
   if (typeof value === 'object') {
     return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, scrubValue(child, key)]));
   }
-  if ((name && soundsSecret(name)) || looksLikeCard(String(value))) return REDACTED;
+  if (looksLikeCard(String(value))) return REDACTED;
   return typeof value === 'string' ? scrubText(value) : value;
 }
 
@@ -60,8 +67,5 @@ export function scrubBody(body) {
     for (const [name, value] of [...form]) if (soundsSecret(name) || looksLikeCard(value)) form.set(name, 'redacted');
     return form.toString();
   }
-  // Truncated JSON cannot be parsed, so blank quoted values that follow a secret key.
-  const byKey = String(body).replace(/"([^"\\]{1,60})"\s*:\s*("(?:[^"\\]|\\.)*"?|-?[\d.]+)/g, (pair, key) =>
-    soundsSecret(key) ? `"${key}":"${REDACTED}"` : pair);
-  return scrubText(byKey);
+  return scrubText(body);
 }
