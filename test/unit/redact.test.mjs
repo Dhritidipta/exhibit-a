@@ -50,3 +50,8 @@ test('spots a card number whatever its field is called', () => {
   assert.ok(!looksLikeCard('9830012345'));
   assert.deepEqual(JSON.parse(scrubBody('{"ref":"4111-1111-1111-1111","at":1798499868343}')), { ref: REDACTED, at: 1798499868343 });
 });
+
+test('scrubs secrets inside logged objects, and everything below a secret key', () => {
+  assert.equal(scrubText('Login failed {"user":"asha","password":"hunter2"}'), `Login failed {"user":"asha","password":"${REDACTED}"}`);
+  assert.deepEqual(JSON.parse(scrubBody('{"token":{"value":"abc"},"credentials":["a","b"]}')), { token: REDACTED, credentials: REDACTED });
+});

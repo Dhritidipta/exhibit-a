@@ -7,6 +7,8 @@
   const SETTLE_MS = 350; // lets an error message render before it is photographed
   const AFTERMATH_GAP_MS = 1500;
   const TYPING_KEYS = new Set(['Enter', 'Escape']);
+  // The page could send its own events here, and must not be able to make up steps.
+  const FINDING_KINDS = new Set(['console', 'exception', 'request', 'resource']);
   const TOGGLES = 'input[type="checkbox"],input[type="radio"]';
 
   let session = null;
@@ -171,6 +173,7 @@
       } catch {
         return;
       }
+      if (!FINDING_KINDS.has(finding?.kind)) return;
       const serious = !(finding.kind === 'console' && finding.level === 'warn');
       const due = serious && Date.now() - lastAftermath > AFTERMATH_GAP_MS;
       const photoId = due ? crypto.randomUUID() : null;

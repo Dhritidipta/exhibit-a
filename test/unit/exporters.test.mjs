@@ -56,3 +56,10 @@ test('curl quotes safely for a shell', () => {
     `curl -i -X POST 'https://x.test/?q=it'\\''s' \\\n  -H 'content-type: application/json' \\\n  --data-raw '{"a":1}'`);
   assert.ok(toCurl({ method: 'X;rm', url: 'u' }).startsWith("curl -i -X GET 'u'"));
 });
+
+test('a note cannot end its comment and become code', () => {
+  const note = { id: 'n', at: 2, kind: 'note', text: 'one\u0085Evil(); two\u2028Evil();\nEvil();', view };
+  const code = toPlaywright({ record, ...buildCase([events[0], note]) }, 'csharp');
+  assert.match(code, /\/\/ Note: one Evil\(\); two Evil\(\); Evil\(\);\n/);
+  assert.doesNotMatch(code, /[\u0085\u2028\u2029]/);
+});

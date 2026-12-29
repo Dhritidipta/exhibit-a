@@ -26,7 +26,7 @@ export function createShop({ fixed = false } = {}) {
       const order = await readJson(request);
       // The bug: coupons are looked up exactly as typed, so "monsoon10" finds nothing.
       const code = fixed ? order.coupon.toUpperCase() : order.coupon;
-      if (code && !(code in COUPONS)) {
+      if (code && !Object.hasOwn(COUPONS, code)) {
         return json(500, { title: 'Object reference not set to an instance of an object.', status: 500, detail: `Coupon lookup failed for '${order.coupon}'` },
           { 'x-correlation-id': '7f3c1e52-order-svc' });
       }
@@ -41,5 +41,5 @@ export function createShop({ fixed = false } = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 4173);
-  createShop().listen(port, () => console.log(`Tea shop on http://localhost:${port}\nThe bug: use the coupon monsoon10, in small letters, at checkout.`));
+  createShop().listen(port, 'localhost', () => console.log(`Tea shop on http://localhost:${port}\nThe bug: use the coupon monsoon10, in small letters, at checkout.`));
 }

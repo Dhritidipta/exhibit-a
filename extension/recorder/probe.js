@@ -93,6 +93,13 @@ export function probe(channel) {
     }
     return null;
   };
+  const absolute = (address) => {
+    try {
+      return new URL(address, document.baseURI).href;
+    } catch {
+      return String(address); // the page's own call reports the bad address
+    }
+  };
   const isText = (type) => /json|text|xml|urlencoded/i.test(type ?? '');
   const bodyText = (body) => {
     if (typeof body === 'string') return clip(body);
@@ -109,7 +116,7 @@ export function probe(channel) {
     const base = {
       kind: 'request',
       method: String(init?.method ?? request?.method ?? 'GET').toUpperCase(),
-      url: new URL(request?.url ?? String(input), document.baseURI).href,
+      url: absolute(request?.url ?? input),
       requestBody: bodyText(init?.body),
     };
     promise.then(
@@ -150,7 +157,7 @@ export function probe(channel) {
         report({
           kind: 'request',
           method: call.method,
-          url: new URL(call.url, document.baseURI).href,
+          url: absolute(call.url),
           requestBody: bodyText(body),
           status: this.status,
           ms,
