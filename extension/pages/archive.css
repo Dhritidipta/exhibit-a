@@ -5,9 +5,10 @@ main { max-width: 980px; margin: 0 auto; padding: 44px 24px 80px; display: grid;
 .intro h1 { font: 600 clamp(32px, 5vw, 54px)/1.08 var(--sign); max-width: 16ch; text-wrap: balance; }
 .intro ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; max-width: 68ch; }
 .intro p { color: var(--quiet); max-width: 68ch; }
+body.dropping main { outline: 3px dashed var(--ink); outline-offset: -8px; }
 kbd { font: 600 13px/1 var(--mono); background: var(--sheet); border: 1px solid var(--rule); border-bottom-width: 3px; border-radius: 4px; padding: 3px 7px; white-space: nowrap; }
-.list-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
-.list-head h2 { font: 600 24px/1.2 var(--sign); }
+.list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.list-head h2 { margin-right: auto; font: 600 24px/1.2 var(--sign); }
 .cases { list-style: none; margin: 0; padding: 0; background: var(--sheet); border-radius: 3px; }
 .cases li { display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
 .cases li + li { border-top: 1px solid var(--rule); }

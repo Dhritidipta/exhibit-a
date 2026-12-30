@@ -1,6 +1,6 @@
 // Pure logic: turns raw events into lettered exhibits and names a likely culprit.
 
-const STEP_KINDS = new Set(['visit', 'click', 'fill', 'choose', 'check', 'attach', 'press', 'note', 'scene']);
+export const STEP_KINDS = new Set(['visit', 'click', 'fill', 'choose', 'check', 'attach', 'press', 'note', 'scene']);
 export const isStep = (event) => STEP_KINDS.has(event.kind);
 
 const FOLLOW_UP_MS = 1500;

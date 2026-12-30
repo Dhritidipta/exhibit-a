@@ -1,4 +1,5 @@
 import { buildCase, isStep, suggestTitle } from './lib/case.js';
+import { nextCaseNumber } from './lib/numbering.js';
 import { scrubBody, scrubText, scrubUrl } from './lib/redact.js';
 import * as store from './lib/store.js';
 import { probe } from './recorder/probe.js';
@@ -42,10 +43,8 @@ async function start(tab) {
   const env = await readEnvironment(tab).catch(() => null);
   if (!env) return chrome.tabs.create({ url: chrome.runtime.getURL('pages/archive.html#blocked') });
 
-  const { caseCount = 0 } = await chrome.storage.local.get('caseCount');
-  await chrome.storage.local.set({ caseCount: caseCount + 1 });
   await store.putCase({
-    id: state.caseId, number: caseCount + 1, title: '', expected: '', actual: '', startedAt: state.startedAt, endedAt: null, env,
+    id: state.caseId, number: await nextCaseNumber(), title: '', expected: '', actual: '', startedAt: state.startedAt, endedAt: null, env,
   });
   await setState(state);
   await inject(state);

@@ -22,6 +22,8 @@ From there you can copy the report as Markdown for Jira or GitHub, save it as on
 
 Record the same steps once where they fail and once where they work, for example with another value, another account or on another server. Then choose **Compare** at the bottom of either case. The two are laid side by side, with the first step that differs, the faults that only one of them met, and what was different in the browser or system around them.
 
+The other recording can come from a colleague. They press **Save as HTML** and send you the file. Anyone can read it in a browser, and you can open it in your own Exhibit A with **Compare with a saved report**, or by dropping it on the list of cases. The file holds nothing that the report doesn't show, and opening one only ever adds a case.
+
 ## Install
 
 1. Download `exhibit-a.zip` from the [latest release](https://github.com/Dhritidipta/exhibit-a/releases/latest) and unzip it somewhere it can stay.
@@ -68,6 +70,7 @@ Passwords, card numbers, PINs, one-time codes and tokens are recognised by field
 | `recorder/probe.js` | the page's own world | watches `console`, `fetch`, XHR and errors, and undoes itself on Stop |
 | `lib/case.js` | anywhere | turns events into exhibits and picks the suspect |
 | `lib/exporters.js`, `lib/html-report.js` | anywhere | Markdown, curl, Playwright, HTML |
+| `lib/case-file.js` | anywhere | puts a case into its report as data, and reads it back without trusting it |
 | `lib/compare.js` | anywhere | pairs up the steps of two cases and finds the differences |
 | `pages/` | extension pages | the case, the comparison and the list of cases |
 

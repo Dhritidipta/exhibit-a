@@ -129,6 +129,20 @@ test('the case page edits, blacks out and exports', async () => {
   assert.ok((await saved.locator('section img').count()) >= 7);
   assert.ok(await saved.evaluate(() => [...document.images].every((image) => image.naturalWidth > 0)));
   await saved.close();
+
+  // A colleague opens the same file: the same exhibits and photos, as a case of its own.
+  const colleague = await browser.context.newPage();
+  await colleague.goto(browser.urlOf('pages/archive.html'));
+  const choosing = colleague.waitForEvent('filechooser');
+  await colleague.getByRole('button', { name: 'Open a saved report' }).click();
+  await (await choosing).setFiles(file);
+  await colleague.locator('#photo img').waitFor();
+  assert.match(await colleague.locator('header .meta').first().innerText(), /^Case 2, .*opened from a file$/);
+  assert.deepEqual(await colleague.locator('.exhibit .what').allInnerTexts(), await page.locator('.exhibit .what').allInnerTexts());
+  assert.ok(await colleague.locator('#photo img').evaluate((image) => image.naturalWidth > 0));
+  await colleague.getByRole('button', { name: 'Compare', exact: true }).click();
+  assert.match(await colleague.locator('.verdict').innerText(), /same/i);
+  await colleague.close();
   await rm(file);
 
   await page.reload();
@@ -238,7 +252,7 @@ test('notices buttons that do nothing, and only those', async () => {
   await casePage.getByRole('button', { name: 'Open the sample case' }).click();
   await casePage.locator('#photo img').waitFor();
   await casePage.locator('#other-case').selectOption(id);
-  await casePage.getByRole('button', { name: 'Compare' }).click();
+  await casePage.getByRole('button', { name: 'Compare', exact: true }).click();
   await casePage.locator('.verdict').waitFor();
   assert.match(await casePage.locator('.verdict').innerText(), /They part at Exhibit/);
   await casePage.getByRole('button', { name: 'Copy comparison' }).click();
