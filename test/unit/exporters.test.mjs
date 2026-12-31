@@ -46,7 +46,7 @@ test('Markdown cannot be broken out of by page content', () => {
 test('the HTML report escapes page content and runs no scripts', () => {
   const page = toHtml(model, new Map([['p', 'data:image/jpeg;base64,AAAA']]));
   assert.ok(!page.includes('<img src=x'));
-  assert.ok(!page.includes('<script'));
+  assert.deepEqual(page.match(/<script[^>]*>/g), ['<script type="application/json" id="exhibit-a-case">'], 'data only');
   assert.ok(page.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.ok(page.includes('src="data:image/jpeg;base64,AAAA"'));
 });

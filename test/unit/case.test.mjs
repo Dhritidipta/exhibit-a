@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildCase, culpritSentence, describeStep, letterFor } from '../../extension/lib/case.js';
+import { buildCase, culpritSentence, describeIncident, describeStep, letterFor } from '../../extension/lib/case.js';
 
 const view = { url: 'https://x.test/', width: 1000, height: 600, scrollX: 0, scrollY: 0 };
 const button = { tag: 'button', role: 'button', name: 'Pay', rect: { x: 0, y: 0, width: 10, height: 10 }, locator: { by: 'role', role: 'button', value: 'Pay', nth: 0, of: 1 } };
@@ -60,4 +60,10 @@ test('clicking into a field before typing is not a step of its own', () => {
   const fill = { id: 'f', kind: 'fill', at: 200, target: button, value: 'x', view };
   assert.deepEqual(buildCase([visit(0), click(100), fill]).exhibits.map(({ step }) => step.kind), ['visit', 'fill']);
   assert.equal(buildCase([visit(0), click(100), thrown(150), fill]).exhibits.length, 3);
+});
+
+test('a button that did nothing is the suspect only when there is nothing better', () => {
+  const silence = { id: 's', kind: 'silence', at: 2000, target: button };
+  assert.equal(describeIncident(buildCase([visit(0), click(1000), silence]).culprit.incident), 'The “Pay” button showed no reaction');
+  assert.equal(buildCase([visit(0), click(1000), silence, request(3000)]).culprit.incident.kind, 'request');
 });

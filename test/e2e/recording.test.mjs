@@ -129,6 +129,20 @@ test('the case page edits, blacks out and exports', async () => {
   assert.ok((await saved.locator('section img').count()) >= 7);
   assert.ok(await saved.evaluate(() => [...document.images].every((image) => image.naturalWidth > 0)));
   await saved.close();
+
+  // A colleague opens the same file: the same exhibits and photos, as a case of its own.
+  const colleague = await browser.context.newPage();
+  await colleague.goto(browser.urlOf('pages/archive.html'));
+  const choosing = colleague.waitForEvent('filechooser');
+  await colleague.getByRole('button', { name: 'Open a saved report' }).click();
+  await (await choosing).setFiles(file);
+  await colleague.locator('#photo img').waitFor();
+  assert.match(await colleague.locator('header .meta').first().innerText(), /^Case 2, .*opened from a file$/);
+  assert.deepEqual(await colleague.locator('.exhibit .what').allInnerTexts(), await page.locator('.exhibit .what').allInnerTexts());
+  assert.ok(await colleague.locator('#photo img').evaluate((image) => image.naturalWidth > 0));
+  await colleague.getByRole('button', { name: 'Compare', exact: true }).click();
+  assert.match(await colleague.locator('.verdict').innerText(), /same/i);
+  await colleague.close();
   await rm(file);
 
   await page.reload();
@@ -200,6 +214,49 @@ test('handles keyboard use, routes, console errors, dead links and rejections', 
   assert.ok(mine.find(({ kind }) => kind === 'exception').rejected);
   assert.ok(!JSON.stringify(mine).includes('hunter2'));
   assert.deepEqual(mine.filter((event) => JSON.stringify(event).includes('abc123')), []);
+  await casePage.close();
+  await page.close();
+  server.close();
+});
+
+test('notices buttons that do nothing, and only those', async () => {
+  const server = serve(`<title>Silent</title><input aria-label="Name" value="Asha"><dialog>Hello</dialog>
+    <button>Dead</button>
+    <button onclick="document.querySelector('input').value = ''">Empties a field</button>
+    <button onclick="document.querySelector('dialog').show()">Opens a dialog</button>
+    <button onclick="setTimeout(() => document.body.append('done'), 500)">Answers late</button>
+    <button onclick="console.error('broken')">Logs an error</button>
+    <x-shell></x-shell>
+    <script>
+      const root = document.querySelector('x-shell').attachShadow({ mode: 'open' });
+      root.innerHTML = '<button>Lives in a component</button><p></p>';
+      root.querySelector('button').onclick = () => { root.querySelector('p').textContent = 'hi'; };
+    </script>`);
+  const page = await browser.context.newPage();
+  await page.goto(`http://localhost:${await listen(server)}`);
+  await browser.clickIcon(page);
+  await until(() => page.locator('exhibit-a-strip').count(), 'the strip');
+  for (const name of ['Empties a field', 'Opens a dialog', 'Answers late', 'Logs an error', 'Lives in a component', 'Dead']) {
+    await page.getByRole('button', { name }).click();
+    await pause(page, 1150);
+  }
+  const casePage = await stopAndOpenCase(page);
+  const { events, cases } = await browser.dump();
+  const { id } = cases.sort((a, b) => b.startedAt - a.startedAt)[0];
+  const silent = events.filter(({ caseId, kind }) => caseId === id && kind === 'silence');
+  assert.deepEqual(silent.map(({ target }) => target.name), ['Dead']);
+  assert.match(await casePage.locator('.exhibits').innerText(), /No reaction: The “Dead” button showed no reaction/);
+
+  // Any two finished cases can be compared, so hold it against the sample.
+  await casePage.goto(browser.urlOf('pages/archive.html'));
+  await casePage.getByRole('button', { name: 'Open the sample case' }).click();
+  await casePage.locator('#photo img').waitFor();
+  await casePage.locator('#other-case').selectOption(id);
+  await casePage.getByRole('button', { name: 'Compare', exact: true }).click();
+  await casePage.locator('.verdict').waitFor();
+  assert.match(await casePage.locator('.verdict').innerText(), /They part at Exhibit/);
+  await casePage.getByRole('button', { name: 'Copy comparison' }).click();
+  assert.match(await casePage.evaluate(() => navigator.clipboard.readText()), /compared\n/);
   await casePage.close();
   await page.close();
   server.close();

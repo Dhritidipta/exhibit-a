@@ -1,4 +1,5 @@
 import { buildCase, isStep, suggestTitle } from './lib/case.js';
+import { nextCaseNumber } from './lib/numbering.js';
 import { scrubBody, scrubText, scrubUrl } from './lib/redact.js';
 import * as store from './lib/store.js';
 import { probe } from './recorder/probe.js';
@@ -42,10 +43,8 @@ async function start(tab) {
   const env = await readEnvironment(tab).catch(() => null);
   if (!env) return chrome.tabs.create({ url: chrome.runtime.getURL('pages/archive.html#blocked') });
 
-  const { caseCount = 0 } = await chrome.storage.local.get('caseCount');
-  await chrome.storage.local.set({ caseCount: caseCount + 1 });
   await store.putCase({
-    id: state.caseId, number: caseCount + 1, title: '', expected: '', actual: '', startedAt: state.startedAt, endedAt: null, env,
+    id: state.caseId, number: await nextCaseNumber(), title: '', expected: '', actual: '', startedAt: state.startedAt, endedAt: null, env,
   });
   await setState(state);
   await inject(state);
@@ -74,7 +73,7 @@ async function inject({ caseId, tabId, channel, startedAt }) {
   const steps = (await store.getEvents(caseId)).filter(isStep).length;
   await chrome.scripting.executeScript({ target, func: probe, args: [channel], world: 'MAIN', injectImmediately: true });
   await chrome.scripting.executeScript({
-    target, files: ['recorder/sensitive.js', 'recorder/locate.js', 'recorder/recorder.js'], injectImmediately: true,
+    target, files: ['recorder/sensitive.js', 'recorder/locate.js', 'recorder/reaction.js', 'recorder/recorder.js'], injectImmediately: true,
   });
   await chrome.scripting.executeScript({
     target, func: (options) => globalThis.exhibitA.start(options), args: [{ channel, startedAt, steps }], injectImmediately: true,
@@ -82,8 +81,8 @@ async function inject({ caseId, tabId, channel, startedAt }) {
 }
 
 async function resume(state) {
-  await setState({ ...state, paused: false });
   await inject(state);
+  await setState({ ...state, paused: false });
   await showStatus('recording');
 }
 
@@ -129,14 +128,18 @@ chrome.tabs.onUpdated.addListener((tabId, { status }) => {
   if (status) inTurn(() => followNavigation(tabId, status));
 });
 
+/**
+ * Access granted by the click ends at another site, so the recording pauses there until a new click.
+ * Being turned away can also mean that this page was replaced by the next one just now. So a paused
+ * recording keeps trying, and carries on by itself where it still has access.
+ */
 async function followNavigation(tabId, status) {
   const state = await getState();
-  if (!state || state.tabId !== tabId || state.paused) return;
+  if (!state || state.tabId !== tabId) return;
   try {
-    await inject(state);
+    await (state.paused ? resume(state) : inject(state));
   } catch {
-    // Access granted by the click ends at another site, so wait for a new click there.
-    if (status !== 'complete') return;
+    if (status !== 'complete' || state.paused) return;
     await setState({ ...state, paused: true });
     await showStatus('paused');
   }

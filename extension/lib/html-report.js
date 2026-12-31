@@ -1,4 +1,5 @@
-import { culpritSentence, describeIncident, describeStep, incidentLabel } from './case.js';
+import { caseData, DATA_ID } from './case-file.js';
+import { caseName, culpritSentence, describeIncident, describeStep, incidentLabel } from './case.js';
 import { environmentRows, incidentDetail } from './exporters.js';
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -41,18 +42,21 @@ function photoOf({ letter, step, photoId }, images) {
   const { view, target, point } = step;
   const rect = target?.rect.width ? target.rect : null;
   const spot = point ?? (rect && { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 });
-  return html`<div class="photo"><img src="${images.get(photoId)}" alt="The page at Exhibit ${letter}">${
+  return html`<div class="photo"><img data-photo="${photoId}" src="${images.get(photoId)}" alt="The page at Exhibit ${letter}">${
     rect && html`<span class="outline" style="left:${percent(rect.x - 4, view.width)};top:${percent(rect.y - 4, view.height)};width:${percent(rect.width + 2, view.width)};height:${percent(rect.height + 2, view.height)}"></span>`}${
     spot && html`<span class="tent pin" style="left:${percent(spot.x, view.width)};top:${percent(spot.y, view.height)}">${letter}</span>`}</div>`;
 }
 
-/** A single file that opens anywhere, with no scripts and nothing loaded from the network. */
+/**
+ * A single file that opens anywhere, runs no scripts and loads nothing from the network.
+ * The script element holds data only, for opening the report in another Exhibit A.
+ */
 export function toHtml({ record, exhibits, culprit }, images) {
   return html`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <title>${record.title}</title><style>${new Markup(CSS)}</style></head><body><main>
-<p class="meta">Case ${record.number}, recorded ${new Date(record.startedAt).toLocaleString()}</p>
+<p class="meta">${caseName(record)}, recorded ${new Date(record.startedAt).toLocaleString()}</p>
 <h1>${record.title}</h1>
 ${culprit && html`<div class="suspect"><strong>Prime suspect, going by timing</strong>${culpritSentence(culprit)}</div>`}
 <div class="two">${record.expected && html`<div class="card"><b>Expected</b>
@@ -63,6 +67,6 @@ ${exhibits.map((exhibit) => html`<section><h3><span class="tent">${exhibit.lette
     exhibit.incidents.map((incident) => html`<div class="finding"><b>${incidentLabel(incident)}${incident.count > 1 && ` ×${incident.count}`}:</b> ${describeIncident(incident)}<pre>${incidentDetail(incident)}</pre></div>`)}</section>
 `)}
 <h2>Environment</h2><div class="card"><table>${environmentRows(record.env).map(([name, value]) => html`<tr><td>${name}</td><td>${value}</td></tr>`)}</table></div>
-</main></body></html>
+</main><script type="application/json" id="${DATA_ID}">${new Markup(caseData({ record, exhibits }, new Set(images.keys())))}</script></body></html>
 `.text;
 }
